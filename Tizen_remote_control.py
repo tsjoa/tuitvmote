@@ -18,7 +18,6 @@ from textual.widgets import Button, DataTable, Footer, Header, Input, Label, Sta
 from bauhntizen import DEFAULT_TV_IP, DEFAULT_TV_MAC, BauhnTizenTV
 from epg import AustralianEPG
 from yt_cast import YouTubeTizenTubeCaster
-from epg import AustralianEPG
 # Tizen key mappings matching button IDs
 KEY_MAPPINGS = {
     # Power & Input
@@ -374,7 +373,10 @@ class RemoteControlApp(App):
     @work(thread=True)
     def cast_yt_async(self, url_or_id: str) -> None:
         """Cast a YouTube URL to TizenTube in background worker."""
-        caster = YouTubeTizenTubeCaster()
+        caster = YouTubeTizenTubeCaster(
+            tv_host=self.tv_controller.host,
+            tv_mac=self.tv_controller.mac,
+        )
         if not caster.is_paired():
             self.notify(
                 "TizenTube is not paired yet!\nOpen TizenTube -> Settings -> 'Link with TV code', then run:\npython yt_cast.py pair <12-digit-code>",

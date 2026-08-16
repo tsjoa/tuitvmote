@@ -15,6 +15,7 @@ from typing import Optional
 from pyytlounge import YtLoungeApi
 
 TOKEN_FILE = str(Path(__file__).parent / "yt_lounge_token.json")
+TIZENTUBE_APP_ID = "xvvl3S1bvH.TizenBrewStandalone"
 
 
 def extract_video_id(url_or_id: str) -> str:
@@ -38,8 +39,28 @@ def extract_video_id(url_or_id: str) -> str:
 class YouTubeTizenTubeCaster:
     """Handles pairing and video casting to TizenTube on Samsung / Bauhn Smart TVs."""
 
-    def __init__(self, token_file: str = TOKEN_FILE):
+    def __init__(self, token_file: str = TOKEN_FILE, tv_host: str = None, tv_mac: str = None):
         self.token_file = token_file
+        self._tv_host = tv_host
+        self._tv_mac = tv_mac
+
+    def _ensure_tizentube_running(self):
+        """Launch TizenTube on the TV if it isn't already the foreground app."""
+        try:
+            from bauhntizen import BauhnTizenTV, DEFAULT_TV_IP, DEFAULT_TV_MAC
+            host = self._tv_host or DEFAULT_TV_IP
+            mac = self._tv_mac or DEFAULT_TV_MAC
+            tv = BauhnTizenTV(host=host, mac=mac)
+            active = tv.get_active_app()
+            if active and active.get("id") == TIZENTUBE_APP_ID:
+                print("[*] TizenTube is already running.")
+                return 0  # no extra wait needed
+            print("[*] Launching TizenTube on TV...")
+            tv.run_app(TIZENTUBE_APP_ID)
+            return 5  # seconds to wait for app startup
+        except Exception as e:
+            print(f"[!] Could not auto-launch TizenTube: {e}")
+            return 2  # still wait a bit in case it was already starting
 
     def is_paired(self) -> bool:
         if not os.path.exists(self.token_file) or os.path.getsize(self.token_file) == 0:
@@ -115,6 +136,12 @@ class YouTubeTizenTubeCaster:
             api._screen_name = screen_name
 
             try:
+                # Ensure TizenTube is the foreground app before connecting
+                launch_wait = self._ensure_tizentube_running()
+                if launch_wait > 0:
+                    print(f"[*] Waiting {launch_wait}s for TizenTube to start...")
+                    await asyncio.sleep(launch_wait)
+
                 connected = await api.connect()
                 if not connected:
                     # Attempt token refresh
