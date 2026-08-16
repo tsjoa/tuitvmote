@@ -217,16 +217,53 @@ shell_command.cast_youtube_to_tv
 
 #### `configuration.yaml`
 ```yaml
+input_text:
+  youtube_video_url:
+    name: YouTube Video URL
+    icon: mdi:youtube
+    max: 255
+
 shell_command:
   cast_youtube_to_tv: '/config/scripts/yt_cast_venv/bin/python3 /config/scripts/yt_cast.py play "{{ url }}"'
 ```
 
-#### Calling from HA
+#### `scripts.yaml`
 ```yaml
-action: shell_command.cast_youtube_to_tv
-data:
-  url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+cast_youtube_url_to_tizentube:
+  alias: "Cast YouTube URL to TizenTube"
+  icon: mdi:youtube-tv
+  sequence:
+    - action: shell_command.cast_youtube_to_tv
+      data:
+        url: "{{ states('input_text.youtube_video_url') }}"
+    - action: input_text.set_value
+      target:
+        entity_id: input_text.youtube_video_url
+      data:
+        value: ""
 ```
+
+#### Lovelace Dashboard Card
+Add an **Entities** card to your dashboard (e.g. `default_view` / Home tab):
+
+```yaml
+type: entities
+title: YouTube -> TizenTube TV
+icon: mdi:youtube-tv
+show_header_toggle: false
+entities:
+  - entity: input_text.youtube_video_url
+    name: Paste YouTube URL or ID
+  - type: button
+    name: Cast to TV (TizenTube)
+    icon: mdi:play-circle-outline
+    action_name: Play on TV
+    tap_action:
+      action: call-service
+      service: script.cast_youtube_url_to_tizentube
+```
+
+> **Note:** A full Home Assistant restart (**Settings $\rightarrow$ System $\rightarrow$ Restart**) is required after adding `input_text` and `shell_command` entities.
 
 ---
 
