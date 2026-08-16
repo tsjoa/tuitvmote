@@ -75,6 +75,16 @@ class YouTubeTizenTubeCaster:
         except Exception:
             return False
 
+    def _save_auth(self, api: YtLoungeApi):
+        """Persist refreshed auth state to disk."""
+        try:
+            auth_dict = api.auth.serialize()
+            auth_dict["screen_name"] = api.screen_name or "YouTube on TV"
+            with open(self.token_file, "w") as f:
+                json.dump(auth_dict, f, indent=2)
+        except Exception:
+            pass
+
     async def pair(self, pairing_code: str) -> bool:
         """
         Pair with TizenTube using the 12-digit code displayed on your TV
@@ -145,14 +155,18 @@ class YouTubeTizenTubeCaster:
                     print(f"[*] Waiting {launch_wait}s for TizenTube to start...")
                     await asyncio.sleep(launch_wait)
 
+                # Always refresh the lounge token before connecting —
+                # tokens expire quickly and stale ones silently fail
+                try:
+                    await api.refresh_auth()
+                    self._save_auth(api)
+                except Exception:
+                    pass  # proceed with existing token
+
                 connected = await api.connect()
                 if not connected:
-                    # Attempt token refresh
-                    await api.refresh_auth()
-                    connected = await api.connect()
-
-                if not connected:
                     print("[-] Failed to connect to TV. Make sure TizenTube is running on the TV.")
+                    print("    You may need to re-pair: python yt_cast.py pair <code>")
                     return False
 
                 print(f"[*] Playing YouTube video: https://youtu.be/{video_id} (ID: {video_id})...")
