@@ -181,6 +181,53 @@ python bauhntizen.py yt https://youtu.be/dQw4w9WgXcQ
 # Press 'y' (or click "Cast YT" button) -> paste URL -> press Enter!
 ```
 
+### Home Assistant Integration
+
+A standalone deployment runs entirely within Home Assistant (no external laptop dependency).
+
+#### Architecture
+```
+HA UI / Automation
+       │
+       ▼
+shell_command.cast_youtube_to_tv
+       │
+       ▼
+/config/scripts/yt_cast.py (runs in /config/scripts/yt_cast_venv)
+       │
+       ├── 1. POST http://192.168.20.219:8001/api/v2/applications/xvvl3S1bvH.TizenBrewStandalone
+       │      (launches TizenTube if not running)
+       │
+       └── 2. YouTube Lounge Protocol (pyytlounge)
+              (refreshes token & sends video payload to screenId)
+```
+
+#### Files on Home Assistant (`/config/scripts/`)
+| File | Purpose |
+|------|---------|
+| `yt_cast.py` | Standalone cast script with REST launch + Lounge API |
+| `yt_lounge_token.json` | Paired session credentials (`screenId`, `loungeIdToken`) |
+| `yt_cast_venv/` | Isolated Python venv containing `pyytlounge` & `aiohttp` |
+
+> **Important (HA OS / Supervised):** The venv must be created *inside* the HA Core container environment (`/usr/local/bin/python3`) rather than the host OS (`/usr/bin/python3`), otherwise `shell_command` fails with `FileNotFoundError` due to mismatched interpreter symlinks:
+> ```bash
+> docker exec <ha_container_id> python3 -m venv /config/scripts/yt_cast_venv
+> docker exec <ha_container_id> /config/scripts/yt_cast_venv/bin/pip install pyytlounge
+> ```
+
+#### `configuration.yaml`
+```yaml
+shell_command:
+  cast_youtube_to_tv: '/config/scripts/yt_cast_venv/bin/python3 /config/scripts/yt_cast.py play "{{ url }}"'
+```
+
+#### Calling from HA
+```yaml
+action: shell_command.cast_youtube_to_tv
+data:
+  url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+```
+
 ---
 
 ## CLI Usage Reference
