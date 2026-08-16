@@ -56,7 +56,10 @@ class YouTubeTizenTubeCaster:
                 print("[*] TizenTube is already running.")
                 return 0  # no extra wait needed
             print("[*] Launching TizenTube on TV...")
-            tv.run_app(TIZENTUBE_APP_ID)
+            try:
+                tv.tv.rest_app_run(TIZENTUBE_APP_ID)
+            except Exception:
+                tv.run_app(TIZENTUBE_APP_ID)
             return 5  # seconds to wait for app startup
         except Exception as e:
             print(f"[!] Could not auto-launch TizenTube: {e}")

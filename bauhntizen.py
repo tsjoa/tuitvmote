@@ -417,7 +417,10 @@ class BauhnTizenTV:
     def run_app(self, app_id: str):
         """Launch an app by ID."""
         print(f"[*] Launching app {app_id}...")
-        self.tv.run_app(app_id)
+        try:
+            self.tv.rest_app_run(app_id)
+        except Exception:
+            self.tv.run_app(app_id)
 
 
 # Module-level convenience instance for quick scripts
