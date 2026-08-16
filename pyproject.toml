@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "paho-mqtt>=2.1.0",
+    "pyytlounge>=3.4.0",
     "samsungtvws>=3.0.5",
     "textual>=0.70.0",
 ]

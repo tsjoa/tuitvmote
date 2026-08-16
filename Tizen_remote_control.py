@@ -13,9 +13,11 @@ from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
-from textual.widgets import Button, DataTable, Footer, Header, Label, Static
+from textual.widgets import Button, DataTable, Footer, Header, Input, Label, Static
 
 from bauhntizen import DEFAULT_TV_IP, DEFAULT_TV_MAC, BauhnTizenTV
+from epg import AustralianEPG
+from yt_cast import YouTubeTizenTubeCaster
 from epg import AustralianEPG
 # Tizen key mappings matching button IDs
 KEY_MAPPINGS = {
@@ -128,6 +130,35 @@ class EPGModal(ModalScreen[Optional[str]]):
         self.dismiss(ch)
 
 
+class YouTubeCastModal(ModalScreen[Optional[str]]):
+    """Modal dialog to paste and cast a YouTube URL directly to TizenTube."""
+
+    BINDINGS = [
+        Binding("escape", "dismiss_modal", "Cancel", show=True),
+    ]
+
+    def compose(self) -> ComposeResult:
+        with Vertical(id="yt-dialog"):
+            yield Label("CAST YOUTUBE URL TO TIZENTUBE", id="yt-title")
+            yield Input(placeholder="Paste YouTube URL or Video ID (e.g. https://youtu.be/...)", id="yt-url-input")
+            with Horizontal(id="yt-actions"):
+                yield Button("Cancel (Esc)", id="yt-cancel", variant="error")
+                yield Button("Cast Video (Enter)", id="yt-play", variant="primary")
+
+    def action_dismiss_modal(self) -> None:
+        self.dismiss(None)
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id == "yt-cancel":
+            self.dismiss(None)
+        elif event.button.id == "yt-play":
+            val = self.query_one("#yt-url-input", Input).value.strip()
+            self.dismiss(val if val else None)
+
+    def on_input_submitted(self, event: Input.Submitted) -> None:
+        val = event.value.strip()
+        self.dismiss(val if val else None)
+
 class RemoteControlApp(App):
     """Terminal-based TUI remote control for Bauhn / Samsung Tizen TV."""
 
@@ -138,6 +169,7 @@ class RemoteControlApp(App):
         Binding("g", "open_epg", "EPG Guide", show=True),
         Binding("t", "live_tv", "Live TV", show=True),
         Binding("p", "press_power", "Power", show=True),
+        Binding("y", "open_yt_cast", "Cast YT", show=True),
         Binding("h", "press_home", "Home", show=True),
         Binding("m", "press_mute", "Mute", show=True),
         Binding("+", "press_vol_up", "Vol+", show=False),
@@ -199,12 +231,12 @@ class RemoteControlApp(App):
             yield Label("Initializing...", id="status-bar")
 
             with Vertical(id="remote-layout"):
-                # Row 1: Power, Source, EPG Guide
+                # Row 1: Power, Source, EPG Guide, Cast YT
                 with Horizontal():
                     yield Button("Power", id="power")
                     yield Button("Input", id="input")
                     yield Button("TV Guide", id="guide_modal")
-
+                    yield Button("Cast YT", id="cast_modal")
                 # Row 2-4: Number Pad
                 with Horizontal(classes="numpad"):
                     yield Button("1", id="n1")
@@ -302,6 +334,10 @@ class RemoteControlApp(App):
             self.action_open_epg()
             return
 
+        if button_id == "cast_modal":
+            self.action_open_yt_cast()
+            return
+
         if button_id == "livetv":
             self.action_live_tv()
             return
@@ -326,6 +362,37 @@ class RemoteControlApp(App):
 
         self.push_screen(EPGModal(), handle_epg_result)
 
+
+    def action_open_yt_cast(self) -> None:
+        """Open the YouTube URL casting modal."""
+        def handle_yt_result(url_or_id: Optional[str]) -> None:
+            if url_or_id:
+                self.cast_yt_async(url_or_id)
+
+        self.push_screen(YouTubeCastModal(), handle_yt_result)
+
+    @work(thread=True)
+    def cast_yt_async(self, url_or_id: str) -> None:
+        """Cast a YouTube URL to TizenTube in background worker."""
+        caster = YouTubeTizenTubeCaster()
+        if not caster.is_paired():
+            self.notify(
+                "TizenTube is not paired yet!\nOpen TizenTube -> Settings -> 'Link with TV code', then run:\npython yt_cast.py pair <12-digit-code>",
+                title="Pairing Required",
+                severity="warning",
+                timeout=10.0,
+            )
+            return
+
+        self.update_status(f"Casting video to TizenTube...")
+        self.notify(f"Sending video to TizenTube...", title="YouTube Cast", timeout=4.0)
+        import asyncio
+        success = asyncio.run(caster.play(url_or_id))
+        if success:
+            self.update_status("Video playing on TizenTube!")
+            self.notify("Video playing on TizenTube", title="Playing", timeout=3.0)
+        else:
+            self.update_status("Error casting video")
     @work(thread=True)
     def send_tune_async(self, channel_number: str) -> None:
         """Tune to a channel in background thread with auto-app exit detection."""

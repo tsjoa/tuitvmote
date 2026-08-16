@@ -104,6 +104,16 @@ Button {
     background: #009688;
 }
 
+#cast_modal {
+    background: #c62828;
+    color: #ffffff;
+    text-style: bold;
+}
+
+#cast_modal:hover {
+    background: #e53935;
+}
+
 /* Color Buttons */
 #red {
     background: #c62828;
@@ -228,6 +238,40 @@ EPGModal {
     align: center middle;
 }
 
+
+/* YouTube Cast Modal */
+YouTubeCastModal {
+    align: center middle;
+}
+
+#yt-dialog {
+    width: 68;
+    height: auto;
+    border: thick #ff0000;
+    background: $surface;
+    padding: 1 2;
+}
+
+#yt-title {
+    width: 100%;
+    text-align: center;
+    text-style: bold;
+    color: #ff0000;
+    margin-bottom: 1;
+}
+
+#yt-url-input {
+    margin-bottom: 1;
+}
+
+#yt-actions {
+    height: auto;
+    align: center middle;
+}
+
+#yt-actions Button {
+    min-width: 18;
+}
 #epg-actions Button {
     min-width: 20;
 }

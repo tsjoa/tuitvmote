@@ -467,6 +467,12 @@ def main():
     subparsers.add_parser("power", help="Toggle TV power")
     subparsers.add_parser("wake", help="Wake TV using Wake-on-LAN")
 
+    # youtube / tizentube casting
+    yt_p = subparsers.add_parser("yt", help="Cast a YouTube URL or video ID directly to TizenTube on TV")
+    yt_p.add_argument("url", help="YouTube video URL or ID (e.g. https://youtu.be/dQw4w9WgXcQ)")
+    ytpair_p = subparsers.add_parser("yt-pair", help="Pair with TizenTube using 'Link with TV Code'")
+    ytpair_p.add_argument("code", help="12-digit code from TizenTube Settings -> Link with TV code")
+
     # key
     key_p = subparsers.add_parser("key", help="Send arbitrary key (e.g. KEY_HOME, KEY_ENTER, KEY_RETURN)")
     key_p.add_argument("key_name", type=str, help="Key name")
@@ -570,6 +576,20 @@ def main():
 
     if args.command == "app":
         remote.run_app(args.app_id)
+        return
+
+    if args.command == "yt":
+        import asyncio
+        from yt_cast import YouTubeTizenTubeCaster
+        caster = YouTubeTizenTubeCaster()
+        asyncio.run(caster.play(args.url))
+        return
+
+    if args.command == "yt-pair":
+        import asyncio
+        from yt_cast import YouTubeTizenTubeCaster
+        caster = YouTubeTizenTubeCaster()
+        asyncio.run(caster.pair(args.code))
         return
 
 

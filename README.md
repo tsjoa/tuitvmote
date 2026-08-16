@@ -97,6 +97,7 @@ uv run python Hisense_remote_control.py
 | `-` | Volume Down (`KEY_VOLDOWN`) |
 | `q` | Quit Remote |
 | `t` | Switch to Live TV broadcast (`KEY_TV`) |
+| `y` | **Cast YouTube URL to TizenTube** (paste URL & press Enter) |
 
 ---
 
@@ -148,6 +149,36 @@ CH   Channel Name     Currently Airing (Now)             Coming Up Next
 30   SBS HD           16:30-17:30 SBS World News         17:30-18:25 Alexander The Great 
 31   SBS VICELAND     16:25-16:57 France 24 Internat...  16:57-17:23 PBS Washington Week 
 ...
+```
+
+
+## YouTube / TizenTube Video Casting
+
+Cast any YouTube video URL or ID directly to **TizenTube** (ad-free & SponsorBlock) on your TV via the YouTube Lounge protocol.
+
+### Step 1: Pair with TizenTube (One-time setup)
+1. On your TV, open **TizenTube** $\rightarrow$ go to **Settings** $\rightarrow$ select **"Link with TV code"**.
+2. Note the 12-digit code shown on your TV screen (e.g. `123 456 789 012`).
+3. Run the pair command:
+   ```bash
+   python yt_cast.py pair 123456789012
+   # or
+   python bauhntizen.py yt-pair 123456789012
+   ```
+4. The lounge session token is saved to `yt_lounge_token.json`.
+
+### Step 2: Cast Videos
+
+```bash
+# Play any YouTube URL
+python yt_cast.py play https://www.youtube.com/watch?v=dQw4w9WgXcQ
+python yt_cast.py play https://youtu.be/dQw4w9WgXcQ
+
+# Or via bauhntizen CLI
+python bauhntizen.py yt https://youtu.be/dQw4w9WgXcQ
+
+# Or from the TUI Remote (Tizen_remote_control.py)
+# Press 'y' (or click "Cast YT" button) -> paste URL -> press Enter!
 ```
 
 ---
