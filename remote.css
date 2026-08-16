@@ -1,0 +1,233 @@
+Screen {
+    align: center middle;
+    background: $background;
+}
+
+#remote-container {
+    width: 52;
+    height: auto;
+    max-height: 96%;
+    border: solid $accent;
+    background: $surface;
+    padding: 1 2;
+    overflow-y: auto;
+}
+
+#title-bar {
+    width: 100%;
+    text-align: center;
+    text-style: bold;
+    color: $accent;
+    margin-bottom: 1;
+}
+
+#status-bar {
+    width: 100%;
+    text-align: center;
+    background: $panel;
+    color: $text-muted;
+    padding: 0 1;
+    margin-bottom: 1;
+    height: 1;
+}
+
+#remote-layout {
+    width: 100%;
+    height: auto;
+    align: center top;
+}
+
+Horizontal {
+    height: auto;
+    align: center middle;
+    margin-bottom: 1;
+    width: 100%;
+}
+
+Button {
+    min-width: 10;
+    height: 3;
+    margin: 0 1;
+    content-align: center middle;
+}
+
+/* Number Pad */
+.numpad Button {
+    min-width: 12;
+}
+
+/* Navigation D-Pad */
+.dpad {
+    align: center middle;
+}
+
+.dpad-row {
+    align: center middle;
+}
+
+#up, #down {
+    min-width: 14;
+}
+
+#left, #right, #ok {
+    min-width: 12;
+}
+
+#ok {
+    text-style: bold;
+    background: $accent;
+    color: $text;
+}
+
+/* Power & Input */
+#power {
+    background: #b71c1c;
+    color: #ffffff;
+    text-style: bold;
+}
+
+#power:hover {
+    background: #d32f2f;
+}
+
+#input {
+    background: $primary;
+}
+
+#guide_modal {
+    background: #00796b;
+    color: #ffffff;
+    text-style: bold;
+}
+
+#guide_modal:hover {
+    background: #009688;
+}
+
+/* Color Buttons */
+#red {
+    background: #c62828;
+    color: #ffffff;
+    min-width: 9;
+}
+
+#green {
+    background: #2e7d32;
+    color: #ffffff;
+    min-width: 9;
+}
+
+#yellow {
+    background: #f9a825;
+    color: #000000;
+    min-width: 9;
+}
+
+#blue {
+    background: #1565c0;
+    color: #ffffff;
+    min-width: 9;
+}
+
+/* Media & Function Buttons */
+.media-btn {
+    min-width: 11;
+}
+
+/* Streaming Apps */
+#netflix {
+    background: #e50914;
+    color: #ffffff;
+    text-style: bold;
+    min-width: 12;
+}
+
+#tizentube {
+    background: #ff0000;
+    color: #ffffff;
+    text-style: bold;
+    min-width: 12;
+}
+
+#youtube {
+    background: #cc0000;
+    color: #ffffff;
+    text-style: bold;
+    min-width: 12;
+}
+
+#primevideo {
+    background: #00a8e1;
+    color: #ffffff;
+    text-style: bold;
+    min-width: 12;
+}
+
+#disneyplus {
+    background: #113ccf;
+    color: #ffffff;
+    text-style: bold;
+    min-width: 12;
+}
+#binge {
+    background: #e21b22;
+    color: #ffffff;
+    text-style: bold;
+    min-width: 12;
+}
+
+#sevenplus {
+    background: #d8232a;
+    color: #ffffff;
+    text-style: bold;
+    min-width: 12;
+}
+
+#tubi {
+    background: #ff5000;
+    color: #ffffff;
+    text-style: bold;
+    min-width: 12;
+}
+
+#spotify {
+    background: #1db954;
+    color: #000000;
+    text-style: bold;
+    min-width: 12;
+}
+
+/* EPG Modal Dialog */
+EPGModal {
+    align: center middle;
+}
+
+#epg-dialog {
+    width: 96;
+    height: 85%;
+    border: thick $accent;
+    background: $surface;
+    padding: 1 2;
+}
+
+#epg-title {
+    width: 100%;
+    text-align: center;
+    text-style: bold;
+    color: $accent;
+    margin-bottom: 1;
+}
+
+#epg-table {
+    height: 1fr;
+    margin-bottom: 1;
+}
+
+#epg-actions {
+    height: auto;
+    align: center middle;
+}
+
+#epg-actions Button {
+    min-width: 20;
+}
